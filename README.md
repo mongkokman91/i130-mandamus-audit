@@ -1,104 +1,14 @@
-# I-130 Mandamus Audit
+# Montréal consular delay audit
 
-A conservative research pipeline for comparing federal immigration litigators using CourtListener/RECAP evidence for delayed Form I-130 APA/mandamus cases.
+Find U.S. federal counsel with evidence from Montréal immigration-visa litigation. This is not an audit of how long USCIS takes to approve Form I-130. Historical Maryland and I-130 scripts remain in the repository for reproducibility, but are not run by the Montréal workflow.
 
-The project is designed for a mobile workflow: GitHub Actions runs the audit directly from this private repository. No Colab notebook is required for routine use.
+## Start here
 
-## Current scope
+- From a checkout: python -m montreal.audit --offline
+- To search live: set COURTLISTENER_API_KEY in your environment, then python -m montreal.audit
+- From GitHub: Actions → Montréal consular delay audit → Run workflow. The workflow reads the existing COURTLISTENER_API_KEY Actions secret. No tokens are printed, uploaded, or embedded.
+- Tests: python -m unittest discover -s montreal -v
 
-The initial audit tracks:
+The report first lists verified Montréal spousal cases awaiting a first interview, then verified post-interview spousal cases, then other reviewed cases and unreviewed leads. A name parsed from an opening complaint appears only as a filing-counsel hint. New search hits start with UNKNOWN stage and outcome; the search phrase is not evidence of either. To promote one, review the actual complaint for stage and visa class, a notice of appearance or signed filing for counsel, and the dispositive filing/order for outcome. Add public links and review date to montreal/reviews.json. Case-level results do not establish which firm has the highest success rate. No automatic alerts, docket purchases, PACER access, or downloading case exhibits occur.
 
-- Hashim G. Jeelani
-- Arif Gozel
-- Benjamin G. Messer
-- Carley Tatman
-
-The target comparison is pending spousal I-130 unreasonable-delay litigation, with special attention to cases filed around 12–18 months of delay and to Potomac/YSC evidence.
-
-## Outcome discipline
-
-The script does **not** convert a voluntary dismissal into a proven win.
-
-| Label | Meaning |
-|---|---|
-| `CONFIRMED_FAVORABLE` | Underlying filing/order expressly establishes relevant relief or adjudication. |
-| `PROBABLE_FAVORABLE` | Closure is consistent with favorable agency action, but the available record does not expressly establish the result/causation. |
-| `CONFIRMED_ADVERSE` | Government/court result is expressly adverse on the relevant claim. |
-| `PENDING` | Case remains active or no termination is established. |
-| `UNKNOWN` | Evidence is insufficient for a reliable classification. |
-
-RECAP is incomplete. A zero-result search is never treated as proof that a lawyer has zero PACER cases.
-
-## Files
-
-- `pacer_audit.py` — CourtListener/RECAP search and export engine.
-- `cases.yaml` — lawyer queries, methodology, and curated seed cases.
-- `requirements.txt` — Python dependencies.
-- `.github/workflows/audit.yml` — manual GitHub Actions runner.
-- `colab_runner.ipynb` — optional fallback runner; not needed for normal use.
-- `.gitignore` — blocks secrets, downloads, and generated audit outputs from being committed.
-
-## One-time setup
-
-### Add the CourtListener API key as a GitHub Actions secret
-
-In this repository, open:
-
-`Settings → Secrets and variables → Actions → New repository secret`
-
-Create exactly:
-
-- Name: `COURTLISTENER_API_KEY`
-- Secret: your CourtListener/RECAP API token
-
-Do not commit the token to the repository and do not put it in workflow source.
-
-## Run the audit from mobile
-
-Open this repository on GitHub, then:
-
-1. Tap **Actions**.
-2. Select **I-130 Mandamus Audit**.
-3. Tap **Run workflow**.
-4. Leave branch as `main` and tap **Run workflow** again.
-5. Open the completed workflow run.
-6. Under **Artifacts**, download `i130-mandamus-audit-results`.
-
-The artifact is retained for 30 days and contains the generated audit outputs.
-
-## Outputs
-
-Generated under `output/` during the workflow:
-
-- `case_audit.xlsx`
-- `search_results.csv`
-- `seed_case_audit.csv`
-- `raw_search_pages.json`
-
-The workbook contains raw normalized search results, the curated seed-case audit, and the classification methodology.
-
-## Local / Codespaces use
-
-```bash
-export COURTLISTENER_API_KEY="..."
-pip install -r requirements.txt
-python pacer_audit.py
-```
-
-Codespaces is optional and mainly useful for debugging or development. Routine runs should use the GitHub Actions button.
-
-## Security
-
-Never commit:
-
-- CourtListener tokens
-- PACER credentials
-- GitHub personal access tokens
-- `.env` files containing credentials
-- downloaded court filings that should remain local
-
-Generated output and downloads are excluded in `.gitignore` by default.
-
-## Research roadmap
-
-Next iterations should add document-level evidence retrieval and provenance, complaint/dismissal/order inspection, exact I-130 receipt-date extraction, service-center matching, comparable-delay scoring, and a lawyer-level denominator/statistics sheet. Any automated outcome upgrade should require explicit supporting evidence rather than inference from docket closure alone.
+The CSV is safe to open in a spreadsheet. coverage.json provides query counts, incomplete pages and errors. Two pages per query is the default (eight API requests maximum); the report is intentionally bounded, not a census. Results use public court references only. Do not put your case, contact information, or documents into this public repository or its Actions artifacts. A branch-only update cannot replace the default workflow until merged.
