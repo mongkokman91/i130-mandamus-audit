@@ -15,7 +15,7 @@ ROOT = "https://www.courtlistener.com"
 # CourtListener IDs for the 94 U.S. district courts.
 DISTRICT_COURTS = "akd almd alnd alsd ared arwd azd cacd caed cand casd cod ctd dcd ded flmd flnd flsd gamd gand gasd gud hid iand iasd idd ilcd ilnd ilsd innd insd ksd kyed kywd laed lamd lawd mad mdd med mied miwd mnd moed mowd msnd mssd mtd nced ncmd ncwd ndd ned nhd njd nmd nmid nvd nyed nynd nysd nywd ohnd ohsd oked oknd okwd ord paed pamd pawd prd rid scd sdd tned tnmd tnwd txed txnd txsd txwd utd vaed vawd vid vtd waed wawd wied wiwd wvnd wvsd wyd"
 QUERIES = {
-    "FIRST_INTERVIEW_LEAD": '("Montreal" OR "Montréal") AND ("schedule an interview" OR "schedule the interview" OR "interview has not been scheduled" OR "awaiting an interview") AND ("mandamus" OR "unreasonable delay")',
+    "FIRST_INTERVIEW_LEAD": '("Montreal" OR "Montréal") AND ("schedule an interview" OR "schedule the interview" OR "interview has not been scheduled" OR "awaiting an interview" OR "waiting for an interview" OR "interview scheduling" OR "interview appointment" OR "documentarily qualified") AND ("mandamus" OR "unreasonable delay")',
     "SPOUSAL_LEAD": '("Montreal" OR "Montréal") AND ("CR-1" OR "IR-1" OR "spousal visa" OR "husband" OR "wife") AND ("immigrant visa" OR "visa interview") AND ("mandamus" OR "unreasonable delay")',
     "POST_INTERVIEW_LEAD": '("Montreal" OR "Montréal") AND ("221(g)" OR "administrative processing" OR "DS-5535") AND ("mandamus" OR "unreasonable delay")',
     "OTHER_CONSULAR_LEAD": '("consulate in Montreal" OR "Consulate General Montreal") AND ("immigrant visa" OR "consular") AND ("mandamus" OR "unreasonable delay")',
@@ -73,7 +73,7 @@ def discover(token, max_pages, get=fetch):
     from urllib.parse import urlencode
     data, coverage = {}, []
     for name, q in QUERIES.items():
-        url = SEARCH + "?" + urlencode({"type": "r", "q": q, "filed_after": "2019-01-01"})
+        url = SEARCH + "?" + urlencode({"type": "r", "q": q})
         count, seen, err = None, set(), ""
         for _ in range(max_pages):
             if not url or url in seen:
@@ -164,7 +164,7 @@ def main():
     rows=combine(found,reviewed)
     write_csv(a.output/"montreal_cases.csv",rows)
     counts={
-        "offline":a.offline, "reviewed":len(reviewed), "discovered_unique":len(found),
+        "offline":a.offline, "filed_date_scope":"all indexed filing dates", "reviewed":len(reviewed), "discovered_unique":len(found),
         "same_stage_spousal_reviewed":sum(r["stage"]=="PRE_FIRST_INTERVIEW" and r["visa"]=="SPOUSAL_IR_CR" for r in reviewed.values()),
         "scope_note":"Search hits are leads only. A partial RECAP sample is not a win-rate denominator. A closure or 221(g) refusal is not approval.",
         "queries":coverage,
