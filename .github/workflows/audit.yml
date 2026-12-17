@@ -1,6 +1,9 @@
 name: Montréal consular delay audit
 
 on:
+  push:
+    branches: [montreal-consular-delay]
+    paths: ['.github/workflows/audit.yml']
   workflow_dispatch:
     inputs:
       max_pages:
@@ -22,7 +25,7 @@ jobs:
     timeout-minutes: 12
     env:
       COURTLISTENER_API_KEY: ${{ secrets.COURTLISTENER_API_KEY }}
-      MAX_PAGES: ${{ inputs.max_pages }}
+      MAX_PAGES: ${{ inputs.max_pages || '5' }}
       OFFLINE: ${{ inputs.offline }}
     steps:
       - uses: actions/checkout@v4
