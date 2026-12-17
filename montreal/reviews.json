@@ -1,0 +1,45 @@
+[
+  {
+    "court": "dcd",
+    "docket": "1:25-cv-04278",
+    "case": "Wazir v. Sanders",
+    "filed": "2025-12-09",
+    "docket_url": "https://www.courtlistener.com/docket/72010526/wazir-v-sanders/",
+    "stage": "POST_INTERVIEW_221G",
+    "visa": "SPOUSAL_IR_CR",
+    "outcome": "DISMISSED_BY_COURT",
+    "plaintiff_counsel": "Joshua L. Goldstein",
+    "counsel_source": "https://www.courtlistener.com/docket/72010526/wazir-v-sanders/",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/USCOURTS-dcd-1_25-cv-04278/pdf/USCOURTS-dcd-1_25-cv-04278-0.pdf",
+    "reviewed_on": "2026-12-16",
+    "notes": "U.S.-citizen spouse; Montréal interview and 221(g) preceded filing. July 2026 dismissal; not a first-interview case."
+  },
+  {
+    "court": "dcd",
+    "docket": "1:24-cv-00342",
+    "case": "Liew v. Sanders",
+    "filed": "2024-02-06",
+    "docket_url": "https://www.courtlistener.com/docket/68226374/liew-v-sanders/",
+    "stage": "POST_INTERVIEW_221G",
+    "visa": "SPOUSAL_IR_CR",
+    "outcome": "DISMISSED_BY_COURT",
+    "plaintiff_counsel": "Joshua L. Goldstein",
+    "counsel_source": "https://www.courtlistener.com/docket/68226374/liew-v-sanders/",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/USCOURTS-dcd-1_24-cv-00342/pdf/USCOURTS-dcd-1_24-cv-00342-0.pdf",
+    "reviewed_on": "2026-12-16",
+    "notes": "Spousal immigrant visa; post-interview administrative processing. June 2024 dismissal."
+  },
+  {
+    "court": "dcd",
+    "docket": "1:21-cv-02166",
+    "case": "Khushnood v. USCIS",
+    "filed": "2021-08-12",
+    "docket_url": "https://www.courtlistener.com/docket/60179210/khushnood-v-united-states-citizenship-and-immigration-services/",
+    "stage": "PRE_FIRST_INTERVIEW",
+    "visa": "EMPLOYMENT_BASED",
+    "outcome": "DISMISSED_BY_COURT",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/USCOURTS-dcd-1_21-cv-02166/pdf/USCOURTS-dcd-1_21-cv-02166-0.pdf",
+    "reviewed_on": "2026-12-16",
+    "notes": "Sought first interview in Montréal, but employment-based and pandemic-era. No plaintiff lawyer independently confirmed."
+  }
+]
