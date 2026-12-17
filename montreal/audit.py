@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import time
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError, URLError
@@ -60,14 +61,19 @@ def counsel_hint(item, docket_url):
 
 def fetch(url, token):
     request = Request(safe_url(url, True), headers={"Authorization": "Token " + token, "Accept": "application/json"})
-    try:
-        with build_opener(NoRedirect()).open(request, timeout=35) as response:
-            return json.load(response)
-    except HTTPError as exc:
-        hint = {401: "check the configured CourtListener token", 403: "check access for the configured account", 429: "rate limit reached; no automatic retry"}.get(exc.code, "search did not complete")
-        raise RuntimeError(f"CourtListener HTTP {exc.code}: {hint}") from None
-    except (URLError, TimeoutError, ValueError):
-        raise RuntimeError("CourtListener search failed; no response body or secrets logged") from None
+    for attempt in range(3):
+        try:
+            with build_opener(NoRedirect()).open(request, timeout=35) as response:
+                return json.load(response)
+        except HTTPError as exc:
+            if exc.code in {500, 502, 503, 504} and attempt < 2:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            hint = {401: "check the configured CourtListener token", 403: "check access for the configured account", 429: "rate limit reached; no automatic retry"}.get(exc.code, "search did not complete")
+            raise RuntimeError(f"CourtListener HTTP {exc.code}: {hint}") from None
+        except (URLError, TimeoutError, ValueError):
+            raise RuntimeError("CourtListener search failed; no response body or secrets logged") from None
+
 
 def discover(token, max_pages, get=fetch):
     from urllib.parse import urlencode
