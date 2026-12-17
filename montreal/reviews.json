@@ -41,5 +41,18 @@
     "evidence_url": "https://www.govinfo.gov/content/pkg/USCOURTS-dcd-1_21-cv-02166/pdf/USCOURTS-dcd-1_21-cv-02166-0.pdf",
     "reviewed_on": "2026-12-16",
     "notes": "Sought first interview in Montréal, but employment-based and pandemic-era. No plaintiff lawyer independently confirmed."
+  },
+  {
+    "court": "cand",
+    "docket": "3:21-cv-01960",
+    "case": "Poursohi v. Blinken",
+    "filed": "2021-03-19",
+    "docket_url": "https://www.courtlistener.com/docket/59750068/poursohi-v-blinken/",
+    "stage": "PRE_FIRST_INTERVIEW",
+    "visa": "SPOUSAL_F21_FAMILY_PREFERENCE",
+    "outcome": "SUMMARY_JUDGMENT_FOR_GOVERNMENT",
+    "evidence_url": "https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_21-cv-01960/pdf/USCOURTS-cand-3_21-cv-01960-2.pdf#page=5",
+    "reviewed_on": "2026-12-16",
+    "notes": "First Montréal interview unscheduled during pandemic; spouse of permanent resident (F21), not a U.S.-citizen spouse. DQ May 12, 2020. Counsel not verified."
   }
 ]
