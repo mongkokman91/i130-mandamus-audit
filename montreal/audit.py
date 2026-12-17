@@ -12,6 +12,8 @@ from urllib.error import HTTPError, URLError
 
 SEARCH = "https://www.courtlistener.com/api/rest/v4/search/"
 ROOT = "https://www.courtlistener.com"
+# CourtListener IDs for the 94 U.S. district courts.
+DISTRICT_COURTS = "akd almd alnd alsd ared arwd azd cacd caed cand casd cod ctd dcd ded flmd flnd flsd gamd gand gasd gud hid iand iasd idd ilcd ilnd ilsd innd insd ksd kyed kywd laed lamd lawd mad mdd med mied miwd mnd moed mowd msnd mssd mtd nced ncmd ncwd ndd ned nhd njd nmd nmid nvd nyed nynd nysd nywd ohnd ohsd oked oknd okwd ord paed pamd pawd prd rid scd sdd tned tnmd tnwd txed txnd txsd txwd utd vaed vawd vid vtd waed wawd wied wiwd wvnd wvsd wyd"
 QUERIES = {
     "FIRST_INTERVIEW_LEAD": '("Montreal" OR "Montréal") AND ("schedule an interview" OR "schedule the interview" OR "interview has not been scheduled" OR "awaiting an interview") AND ("mandamus" OR "unreasonable delay")',
     "SPOUSAL_LEAD": '("Montreal" OR "Montréal") AND ("CR-1" OR "IR-1" OR "spousal visa" OR "husband" OR "wife") AND ("immigrant visa" OR "visa interview") AND ("mandamus" OR "unreasonable delay")',
@@ -20,7 +22,7 @@ QUERIES = {
 }
 FIELDS = ("court", "docket", "case", "filed", "docket_url", "stage", "visa", "outcome", "plaintiff_counsel", "counsel_source", "evidence_url", "reviewed_on", "notes", "search_cohorts", "filing_counsel_hint", "filing_hint_url")
 STAGES = {"PRE_FIRST_INTERVIEW", "POST_INTERVIEW_221G", "OTHER_CONSULAR", "UNKNOWN"}
-OUTCOMES = {"DISMISSED_BY_COURT", "RELIEF_ORDERED", "AGENCY_ACTION_DOCUMENTED", "VOLUNTARY_DISMISSAL_UNKNOWN", "PROCEDURAL_ONLY", "UNKNOWN"}
+OUTCOMES = {"DISMISSED_BY_COURT", "RELIEF_ORDERED", "AGENCY_ACTION_DOCUMENTED", "VOLUNTARY_DISMISSAL_UNKNOWN", "PROCEDURAL_ONLY", "SUMMARY_JUDGMENT_FOR_GOVERNMENT", "UNKNOWN"}
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -89,13 +91,13 @@ def discover(token, max_pages, get=fetch):
             for item in results:
                 if not isinstance(item, dict):
                     continue
-                # API v4 also indexes non-PACER records; keep only U.S. district dockets.
-                if item.get("source") == "scotus" or not item.get("docketNumber"):
+                # API v4 adds Supreme Court records alongside PACER. Scope searches to federal district courts.
+                if item.get("court_id") == "scotus" or item.get("source") == "scotus" or not item.get("docketNumber"):
                     continue
                 c = item.get("court_id", "")
                 d = item["docketNumber"]
                 url_docket = public_docket(item.get("docket_absolute_url", ""))
-                if not c or not url_docket:
+                if c not in DISTRICT_COURTS.split() or not url_docket:
                     continue
                 row = data.setdefault((c,d), dict(court=c, docket=d, case=item.get("caseName",""), filed=item.get("dateFiled",""), docket_url=url_docket, stage="UNKNOWN", visa="UNKNOWN", outcome="UNKNOWN", search_cohorts=set()))
                 row["search_cohorts"].add(name)
