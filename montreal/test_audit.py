@@ -27,6 +27,14 @@ class MontrealAuditTests(unittest.TestCase):
         self.assertEqual(answer["filing_counsel_hint"],"Example, Jane")
         self.assertNotIn("plaintiff_counsel",answer)
 
+    def test_mixed_recap_and_scotus_payload(self):
+        district=self.row(recap_documents=[{"id":321,"uid":None}])
+        scotus={**self.row(), "court_id":"scotus", "docketNumber":"26-123",
+          "recap_documents":[{"id":None,"uid":"scotus_123","docket_entry_uid":"scotus_124","pacer_doc_id":None}]}
+        appeal={**self.row(), "court_id":"cadc"}
+        hits,_=audit.discover("fixture",1,lambda u,k:{"results":[district,scotus,appeal],"next":None})
+        self.assertEqual(set(hits),{("dcd","1:25-cv-01234")})
+
     def test_page_limit_is_reported(self):
         _,coverage=audit.discover("fixture",1,lambda u,k:{"next":audit.SEARCH+"?cursor=2","results":[]})
         self.assertFalse(any(c["complete"] for c in coverage))
@@ -51,6 +59,8 @@ class MontrealAuditTests(unittest.TestCase):
         r=audit.combine({},rows)
         self.assertEqual(sum(x["visa"]=="SPOUSAL_IR_CR" for x in r),2)
         self.assertFalse(any(x["stage"]=="PRE_FIRST_INTERVIEW" and x["visa"]=="SPOUSAL_IR_CR" for x in r))
+        f21=next(x for x in r if x["visa"]=="SPOUSAL_F21_FAMILY_PREFERENCE")
+        self.assertEqual((f21["stage"],f21["outcome"]),("PRE_FIRST_INTERVIEW","SUMMARY_JUDGMENT_FOR_GOVERNMENT"))
 
     def test_csv_literal(self):
         self.assertEqual(audit.spreadsheet_literal(' =HYPERLINK("x")'),'\' =HYPERLINK("x")')
